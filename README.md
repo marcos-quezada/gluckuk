@@ -1,48 +1,59 @@
-# PiHex
+# Gluckuk
 
-A pocket-sized FreeBSD cyberdeck. A Raspberry Pi Zero W runs my own
-GEM desktop port; a Raspberry Pi Pico 2 W handles the display and
-input as a dedicated USB co-processor, driving a Pimoroni Display
-Pack 2.0 so I never have to deal with FreeBSD's total lack of a
-native ST7789 driver. There's also a `pass`-backed password manager
-living in here, built as a GEM desktop app rather than its own
-separate gadget.
+A remote control and telemetry companion for [Fluffbug](https://github.com/deshipu/fluffbug),
+a four-legged walking robot I'd already built. A Raspberry Pi Pico 2 W
+drives a small screen and four buttons, joins Fluffbug's own WiFi
+network directly, and lets me steer it and watch its gait in real
+time -- no phone, no browser, no separate controller board.
 
-## Why "PiHex"
+This started as something else entirely -- a pocket FreeBSD cyberdeck
+running a full GEM desktop. Got as far as actually flashing real
+firmware before realizing the screen it was built around is too small
+to run a desktop on at all. Rather than force it, the same hardware
+found a better job.
 
-My daily FreeBSD laptop is called `auryn`. This one needed a name in
-the same spirit, so: PiHex.
+## Why "Gluckuk"
 
-It's a Raspberry Pi, running something in the shape of Terry
-Pratchett's Hex -- the Unseen University's own computer, from the
-Discworld novels -- except where Hex ran on an actual ant colony,
-this one runs on silicon. And then there's the extra, unplanned
-coincidence: PiHex is also the real name of a late-90s distributed
-computing project that calculated hexadecimal digits of π. I didn't
-go looking for that one, I just got lucky.
+My daily FreeBSD laptop is called `auryn`, after the medallion from
+*The Neverending Story*. This one needed a name from the same book.
+
+Gluckuk is the Night Hob's racing snail -- his actual mount, the thing
+he steers. Close enough to a bug to feel right for a device that
+talks to something literally named Fluffbug, and it's genuinely about
+direction and control, which this device's whole job now is. Looked
+at a few other names from the same book first -- Gmork (strong series
+pedigree, but he's a hunter, not a navigator) and Ygramul (a swarm of
+countless venomous insects merged into one creature -- the most
+literally bug-shaped option by far, but also one of the story's
+actual monsters, a real tonal mismatch for a companion to a robot
+named "Fluffbug").
 
 ## Status
 
-Milestone 0 is done: a hand-written, pure-C ST7789 driver, confirmed
-working on actual hardware -- no USB host involved yet, just a static
-test pattern lighting up the screen. Getting there took longer than
-the firmware itself. FreeBSD's packaged `arm-none-eabi-gcc` doesn't
-ship a working C++ standard library at all, and the stock toolchain
-can't even target this exact chip's CPU architecture out of the box.
-Both got fixed; more on that as this repo's own documentation fills
-in.
+Two milestones in, both confirmed working on real hardware, not just
+built: a hand-written pure-C ST7789 driver, and a USB CDC link with a
+small command protocol. Both predate the pivot -- the actual
+robot-control firmware hasn't been written yet. See `firmware/` for
+what exists so far and the FreeBSD toolchain fights it took to get a
+working build at all.
+
+A Rust rewrite is under consideration -- not decided yet, pending a
+small spike to confirm FreeBSD's own Rust toolchain (via `rustup`, not
+the ports-packaged `rustc`) actually supports this chip's target
+cleanly.
 
 ## Hardware
 
-- Raspberry Pi Zero W
-- Raspberry Pi Pico 2 W (RP2350)
+- Raspberry Pi Pico 2 W (RP2350) -- the whole device, standalone, no
+  host computer involved at all
 - Pimoroni Display Pack 2.0 (320x240 ST7789 IPS, 4 buttons, 1 RGB LED)
-- Still to source: Solder Party KeebDeck Basic, PiSugar 3, an
-  RTL8188EU USB Wi-Fi dongle, Pimoroni Trackball Breakout
 
-## Why FreeBSD
+Everything else from the original cyberdeck plan -- a Pi Zero W,
+FreeBSD-on-SBC, a GEM desktop, a battery board sized for a completely
+different form factor -- dropped along with the idea that needed them.
 
-Because my daily driver already is one. I'd already ported GEM to
-FreeBSD and built out my own TTY/font/shell dotfiles before any of
-this started -- this project leans on both rather than reinventing
-them.
+## Why FreeBSD (for development, not on the device itself)
+
+My daily driver already is one. The Pico 2 W's own firmware runs
+standalone with no OS at all; FreeBSD is just where I cross-compile
+it from, same as it always has been.
