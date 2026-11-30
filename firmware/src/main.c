@@ -12,7 +12,6 @@
 #define PIN_DC   16
 #define PIN_CS   17
 #define PIN_BL   20
-#define PIN_LED_R 6
 
 #define SCREEN_W 320
 #define SCREEN_H 240
@@ -71,15 +70,13 @@ static size_t cmd_len = 0;
 static void process_command(const char *line) {
   unsigned x, y, w, h, color;
   if (sscanf(line, "FILL %u %u %u %u %06x", &x, &y, &w, &h, &color) == 5) {
-    st7789_fill_rect((uint8_t)x, (uint16_t)y, (uint16_t)w, (uint16_t)h,
+    st7789_fill_rect((uint16_t)x, (uint16_t)y, (uint16_t)w, (uint16_t)h,
                       rgb888_to_565(color));
   }
 }
 
 static void cdc_task(void) {
   if (!tud_cdc_available()) return;
-
-  gpio_put(PIN_LED_R, 1); // debug: latch on as soon as any data arrives
 
   char buf[64];
   uint32_t count = tud_cdc_read(buf, sizeof(buf));
@@ -144,14 +141,10 @@ int main(void) {
   st7789_init();
   backlight_init();
 
-  gpio_init(PIN_LED_R);
-  gpio_set_dir(PIN_LED_R, GPIO_OUT);
-  gpio_put(PIN_LED_R, 0);
-
   st7789_fill_rect(0, 0, SCREEN_W, SCREEN_H, 0x0000);         // clear to black
 
   while (true){
     tud_task();
-    cdc_task;
+    cdc_task();
   }
 }
