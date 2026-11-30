@@ -106,5 +106,5 @@ connected -- it mounts as a mass-storage device. Copy the built
 automatically.
 
 ```sh
-cp build/milestone0.uf2 /path/to/mounted/device/
+cp build/gluckuk-fw.uf2 /path/to/mounted/device/
 ```
