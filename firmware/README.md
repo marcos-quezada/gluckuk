@@ -1,7 +1,13 @@
-# Firmware
+# Firmware (C, superseded)
 
-Pico 2 W firmware for PiHex. Milestone 0 is a hand-written, pure-C
-ST7789 driver -- no USB host involved yet, just proof that the
+**This is no longer the active firmware.** The project moved to a
+full Rust rewrite at Milestone 2 -- see `../firmware-rs/README.md`
+for the current build/flash instructions. This directory is kept for
+historical reference (the toolchain fights documented below were real
+work, and the ST7789 init sequence/MADCTL findings carried over
+directly into the Rust port), not because it's still maintained.
+
+Milestone 0 is a hand-written, pure-C ST7789 driver -- no USB host involved yet, just proof that the
 display, SPI, and backlight wiring all genuinely work.
 
 ## Why pure C, not Pimoroni's library
