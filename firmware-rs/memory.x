@@ -1,0 +1,38 @@
+MEMORY {
+  FLASH : ORIGIN = 0X10000000, LENGTH = 2048K
+  RAM : ORIGIN = 0X20000000, LENGTH = 512K
+  SRAM8 : ORIGIN = 0X20080000, LENGTH = 4K
+  SRAM9 : ORIGIN = 0X20081000, LENGTH = 4K
+}
+
+SECTIONS {
+  .start_block : ALIGN(4)
+  {
+    __start_block_addr = .;
+    KEEP(*(.start_block));
+    KEEP(*(.boot_info));
+  } > FLASH
+} INSERT AFTER .vector_table;
+
+_stext = ALIGN(ADDR(.start_block) + SIZEOF(.start_block), ALIGNOF(.text));
+
+SECTIONS {
+  .bi_entries : ALIGN(4)
+  {
+    __bi_entries_start = .;
+    KEEP(*(bi_entries));
+    . = ALIGN(4);
+    __bi_entries_end = .;
+  } > FLASH
+} INSERT AFTER .text;
+
+SECTIONS {
+  .end_block : ALIGN(4)
+  {
+    __end_block_addr = .;
+    KEEP(*(.end_block));
+  } > FLASH
+} INSERT AFTER .uninit;
+
+PROVIDE(start_to_end = __end_block_addr - __start_block_addr);
+PROVIDE(ent_to_start = __start_block_addr - __end_block_addr);
