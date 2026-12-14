@@ -42,6 +42,31 @@ an error):
 cargo install --git https://github.com/JoNil/elf2uf2-rs elf2uf2-rs
 ```
 
+## Detecting the device
+
+Before building, confirm the board is actually present and in the
+right mode.
+
+**Normal run mode** (already-flashed firmware running) shows up as a
+serial device, not a mass-storage drive:
+
+```sh
+ls /dev/cuaU* /dev/ttyU* 2>&1
+```
+
+**BOOTSEL mode** (hold the BOOTSEL button while plugging in USB, or
+while pressing reset) shows up as a FAT mass-storage mount instead.
+Find the actual mount point before copying anything -- don't assume
+a fixed path:
+
+```sh
+mount | grep -i msdosfs
+```
+
+If nothing shows up in either mode, the most common cause is a
+cable that's power-only (no data lines) -- not a firmware or
+toolchain problem.
+
 ## Building
 
 ```sh
@@ -73,4 +98,36 @@ doas cp gluckuk-fw.uf2 /path/to/mounted/device/
 ```
 
 A ~30 second flash time for a small binary is normal, not a sign of
-a stuck copy.
+a stuck copy. The board should automatically reboot into the new
+firmware and drop off the mass-storage mount once the write
+completes.
+
+## Troubleshooting
+
+**Copy finishes but the board never reboots / stays in BOOTSEL
+mode**: almost always a missing or wrong `--family` flag on the
+`elf2uf2-rs convert` step. The bootloader silently ignores a `.uf2`
+whose family ID doesn't match the chip -- this looks exactly like a
+stuck or failed copy, but isn't one. Re-run the convert step with
+`--family rp2350-arm-s` explicit.
+
+**`elf2uf2-rs: unexpected argument '--family'` or no `convert`/
+`deploy` subcommands at all**: the crates.io-published release
+(2.2.0) predates RP2350 support entirely. Reinstall from git:
+
+```sh
+cargo install --git https://github.com/JoNil/elf2uf2-rs elf2uf2-rs
+```
+
+**`duplicate symbol: __pender` at link time**: `embassy-executor`'s
+features list has a conflicting cortex-m integration enabled
+alongside `embassy-rp`'s own (`executor-thread`/`executor-interrupt`).
+`embassy-executor` should only specify `features = ["defmt"]` here --
+no `platform-cortex-m` or similar.
+
+**No serial/debug console exists yet** -- this firmware doesn't
+implement any USB communication (unlike the old C firmware's CDC
+link). The only way to confirm it's doing the right thing right now
+is visual: does the display show what it should. A real debug
+console is expected to come back once the WiFi milestone lands, but
+isn't optional-extra right now -- it simply doesn't exist.
