@@ -30,17 +30,17 @@ named "Fluffbug").
 
 ## Status
 
-Two milestones in, both confirmed working on real hardware, not just
-built: a hand-written pure-C ST7789 driver, and a USB CDC link with a
-small command protocol. Both predate the pivot -- the actual
-robot-control firmware hasn't been written yet. See `firmware/` for
-what exists so far and the FreeBSD toolchain fights it took to get a
-working build at all.
+Three milestones in, all confirmed working on real hardware, not just
+built. Milestones 0 and 1 (pure-C ST7789 driver, USB CDC link) predate
+the pivot and the language switch -- kept in git history, no longer
+the active path. Milestone 2 is the real one going forward: a full
+rewrite in Rust (`embassy-rp`), with the ST7789 driver re-ported and
+confirmed working. See `firmware-rs/` for the active firmware and
+`firmware/` for the superseded C version, kept for historical
+reference.
 
-A Rust rewrite is under consideration -- not decided yet, pending a
-small spike to confirm FreeBSD's own Rust toolchain (via `rustup`, not
-the ports-packaged `rustc`) actually supports this chip's target
-cleanly.
+The robot-control firmware itself (WiFi join, the actual Fluffbug
+protocol) hasn't been written yet -- that's next.
 
 ## Hardware
 
