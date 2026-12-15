@@ -67,6 +67,41 @@ If nothing shows up in either mode, the most common cause is a
 cable that's power-only (no data lines) -- not a firmware or
 toolchain problem.
 
+## WiFi credentials
+
+`build.rs` resolves `WIFI_SSID`/`WIFI_PASSWORD` before every build,
+regardless of which binary is being built -- checking an environment
+variable first, falling back to `pass show gluckuk/wifi-ssid` /
+`pass show gluckuk/wifi-password` locally. Resolved values are baked
+in at compile time via `cargo:rustc-env`, so `wifi_join.rs` (and
+anything else that needs them) reads them through `env!("WIFI_SSID")`.
+
+**Local setup** -- populate both entries once:
+
+```sh
+pass insert gluckuk/wifi-ssid
+pass insert gluckuk/wifi-password
+```
+
+`pass` needs its GPG key unlocked before building, and a build running
+without an interactive terminal can't satisfy a `pinentry` prompt on
+its own. Warm the `gpg-agent` cache once per session before building:
+
+```sh
+pass show gluckuk/wifi-ssid >/dev/null
+```
+
+**CI** sets `WIFI_SSID`/`WIFI_PASSWORD` as GitHub Actions repository
+secrets, injected as environment variables in the workflow -- no
+`pass`/GPG involved there at all, since the env-var check comes first.
+
+**Worth knowing**: this protects secrets from ever touching git or
+CI logs, but the compiled `.uf2` itself still contains the plaintext
+password -- an inherent limit of baking WiFi credentials into
+firmware with no secure element, not something this setup is meant
+to solve. Treated as an accepted trade-off for a personal robot on a
+home network, not a real threat model concern here.
+
 ## Building
 
 ```sh

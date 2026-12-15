@@ -29,13 +29,16 @@ jobs:
 
       - name: Build
         working-directory: firmware-rs
-        run: cargo build --release --bin display_test
+        env:
+          WIFI_SSID: ${{ secrets.WIFI_SSID }}
+          WIFI_PASSWORD: ${{ secrets.WIFI_PASSWORD }}
+        run: cargo build --release --bin wifi_join
 
       - name: Convert to UF2
         working-directory: firmware-rs
         run: |
           elf2uf2-rs convert --family rp2350-arm-s \
-            target/thumbv8m.main-none-eabihf/release/display_test \
+            target/thumbv8m.main-none-eabihf/release/wifi_join \
             gluckuk-fw.uf2
 
       - name: Create release and attach firmware
