@@ -37,7 +37,7 @@ fn resolve_secret(env_var: &str, pass_entry: &str) -> String {
 
 fn main() {
     let out = &PathBuf::from(env::var_os("OUT_DIR").unwrap());
-    File::create(out.join("mempory.x"))
+    File::create(out.join("memory.x"))
         .unwrap()
         .write_all(include_bytes!("memory.x"))
         .unwrap();
@@ -46,9 +46,9 @@ fn main() {
     let wifi_password = resolve_secret("WIFI_PASSWORD", "gluckuk/wifi-password");
 
     println!("cargo:rustc-env=WIFI_SSID={}", wifi_ssid);
-    println!("cargo:rustc-env)WIFI_PASSWORD={}", wifi_password);
+    println!("cargo:rustc-env=WIFI_PASSWORD={}", wifi_password);
     println!("cargo:rerun-if-env-changed=WIFI_SSID");
-    println!("cargo:rerun-in-env-changed=WIFI_PASSWORD");
+    println!("cargo:rerun-if-env-changed=WIFI_PASSWORD");
     println!("cargo:rustc-link-search={}", out.display());
     println!("cargo:rerun-if-changed=memory.x");
     println!("cargo:rustc-link-arg-bins=--nmagic");
